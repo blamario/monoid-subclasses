@@ -34,9 +34,12 @@ import qualified Data.IntSet as IntSet
 import qualified Data.Map as Map
 import qualified Data.Sequence as Sequence
 import qualified Data.Set as Set
-import qualified Data.Vector as Vector
 import GHC.Generics ((:*:)(..), (:.:)(..), K1(..), M1(..), Par1(..), Rec1(..), U1)
 import Numeric.Natural (Natural)
+
+#if MIN_VERSION_vector(0,0,0)
+import qualified Data.Vector as Vector
+#endif
 
 import Prelude hiding (null)
 
@@ -202,8 +205,11 @@ instance MonoidNull (Sequence.Seq a) where
 instance Ord a => MonoidNull (Set.Set a) where
    null = Set.null
 
+#if MIN_VERSION_vector(0,0,0)
 instance MonoidNull (Vector.Vector a) where
    null = Vector.null
+instance PositiveMonoid (Vector.Vector a)
+#endif
 
 instance PositiveMonoid ()
 instance PositiveMonoid Ordering
@@ -229,7 +235,6 @@ instance PositiveMonoid (IntMap.IntMap v)
 instance PositiveMonoid IntSet.IntSet
 instance PositiveMonoid (Sequence.Seq a)
 instance Ord a => PositiveMonoid (Set.Set a)
-instance PositiveMonoid (Vector.Vector a)
 -- | @since 1.2.5.0
 instance PositiveMonoid r => PositiveMonoid (Const r a)
 -- | @since 1.2.5.0

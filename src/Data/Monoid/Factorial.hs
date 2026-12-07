@@ -7,7 +7,7 @@
 -- | This module defines the 'FactorialMonoid' class and some of its instances.
 --
 
-{-# LANGUAGE Haskell2010, ConstraintKinds, FlexibleInstances, Trustworthy #-}
+{-# LANGUAGE Haskell2010, CPP, ConstraintKinds, FlexibleInstances, Trustworthy #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE StandaloneDeriving #-}
 {-# OPTIONS_GHC -Wwarn=incomplete-uni-patterns #-}
@@ -33,11 +33,14 @@ import qualified Data.IntSet as IntSet
 import qualified Data.Map as Map
 import qualified Data.Sequence as Sequence
 import qualified Data.Set as Set
-import qualified Data.Vector as Vector
 import Data.Int (Int64)
 
 import Data.Semigroup.Factorial
 import Data.Monoid.Null (MonoidNull(null), PositiveMonoid)
+
+#if MIN_VERSION_vector(0,0,0)
+import qualified Data.Vector as Vector
+#endif
 
 import Prelude hiding (break, drop, dropWhile, foldl, foldr, last, length, map, max, min,
                        null, reverse, span, splitAt, take, takeWhile)
@@ -534,6 +537,7 @@ instance Ord a => FactorialMonoid (Set.Set a) where
    splitPrimeSuffix = fmap singularize . Set.maxView
       where singularize (max, rest) = (rest, Set.singleton max)
 
+#if MIN_VERSION_vector(0,0,0)
 instance FactorialMonoid (Vector.Vector a) where
    splitPrimePrefix x = if Vector.null x then Nothing else Just (Vector.splitAt 1 x)
    splitPrimeSuffix x = if Vector.null x then Nothing else Just (Vector.splitAt (Vector.length x - 1) x)
@@ -558,3 +562,4 @@ instance FactorialMonoid (Vector.Vector a) where
    splitAt = Vector.splitAt
    drop = Vector.drop
    take = Vector.take
+#endif

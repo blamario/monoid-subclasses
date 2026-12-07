@@ -8,7 +8,7 @@
 --
 -- @since 1.0
 
-{-# LANGUAGE Haskell2010, FlexibleInstances, Trustworthy #-}
+{-# LANGUAGE Haskell2010, CPP, FlexibleInstances, Trustworthy #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE StandaloneDeriving #-}
 
@@ -30,11 +30,14 @@ import qualified Data.Map as Map
 import qualified Data.Sequence as Sequence
 import qualified Data.Set as Set
 import Data.Sequence (ViewL((:<)), (|>))
-import qualified Data.Vector as Vector
 import Numeric.Natural (Natural)
 
 import Data.Semigroup.Cancellative
 import Data.Monoid.Null (MonoidNull(null))
+
+#if MIN_VERSION_vector(0,0,0)
+import qualified Data.Vector as Vector
+#endif
 
 import Prelude hiding (null)
 
@@ -339,6 +342,7 @@ instance Eq a => OverlappingGCDMonoid (Sequence.Seq a) where
                    | x :< xs <- Sequence.viewl o = go (p |> x) xs
                    | otherwise = error "impossible"
 
+#if MIN_VERSION_vector(0,0,0)
 -- Vector instances
 
 -- | /O(min(m,n)^2)/
@@ -350,6 +354,7 @@ instance Eq a => OverlappingGCDMonoid (Vector.Vector a) where
                  | otherwise = go (pred i)
                where (ap, as) = Vector.splitAt (alen - i) a
                      (bp, bs) = Vector.splitAt i b
+#endif
 
 -- ByteString instances
 

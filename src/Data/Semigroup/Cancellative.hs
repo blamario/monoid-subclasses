@@ -26,7 +26,7 @@
 --
 -- * 'RightCancellative'
 
-{-# LANGUAGE Haskell2010, FlexibleInstances, Trustworthy #-}
+{-# LANGUAGE Haskell2010, CPP, FlexibleInstances, Trustworthy #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE StandaloneDeriving #-}
 
@@ -55,9 +55,12 @@ import qualified Data.IntSet as IntSet
 import qualified Data.Map as Map
 import qualified Data.Sequence as Sequence
 import qualified Data.Set as Set
-import qualified Data.Vector as Vector
 import Numeric.Natural (Natural)
 import Numeric.Product.Commutative (CommutativeProduct)
+
+#if MIN_VERSION_vector(0,0,0)
+import qualified Data.Vector as Vector
+#endif
 
 -- | Class of Abelian semigroups with a partial inverse for the Semigroup '<>' operation. The inverse operation '</>' must
 -- satisfy the following laws:
@@ -461,6 +464,7 @@ instance Eq a => LeftCancellative (Sequence.Seq a)
 
 instance Eq a => RightCancellative (Sequence.Seq a)
 
+#if MIN_VERSION_vector(0,0,0)
 -- Vector instances
 
 -- | /O(n)/
@@ -498,6 +502,7 @@ instance Eq a => RightReductive (Vector.Vector a) where
 instance Eq a => LeftCancellative (Vector.Vector a)
 
 instance Eq a => RightCancellative (Vector.Vector a)
+#endif
 
 -- ByteString instances
 

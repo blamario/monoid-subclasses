@@ -7,10 +7,12 @@
 -- | This module contains orphan 'IsString' and 'TextualMonoid' instances of @Vector Char@.
 -- 
 
-{-# LANGUAGE Haskell2010, FlexibleInstances, Trustworthy #-}
+{-# LANGUAGE Haskell2010, CPP, FlexibleInstances, Trustworthy #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 module Data.Monoid.Instances.CharVector where
+
+#if MIN_VERSION_vector(0,0,0)
 
 import Data.String (IsString(fromString))
 import qualified Data.Vector as Vector
@@ -88,3 +90,5 @@ instance TextualMonoid (Vector.Vector Char) where
    {-# INLINE spanMaybe' #-}
    {-# INLINE splitCharacterPrefix #-}
    {-# INLINE takeWhile #-}
+
+#endif

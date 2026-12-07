@@ -88,7 +88,6 @@ import qualified Data.Map as Map
 import qualified Data.Sequence as Sequence
 import qualified Data.Set as Set
 import Data.Sequence (ViewL((:<)), ViewR((:>)), (<|), (|>))
-import qualified Data.Vector as Vector
 import Numeric.Natural (Natural)
 
 import Data.Semigroup.Cancellative
@@ -96,6 +95,10 @@ import Data.Monoid.Monus
 
 -- These imports are marked as redundant, but are actually required by haddock:
 import Data.Maybe (isJust)
+
+#if MIN_VERSION_vector(0,0,0)
+import qualified Data.Vector as Vector
+#endif
 
 import Prelude hiding (gcd)
 
@@ -481,6 +484,7 @@ instance Eq a => RightGCDMonoid (Sequence.Seq a) where
                                           of (a':>a1, b':>b1) | a1 == b1 -> findCommonSuffix (a1 <| suffix) a' b'
                                              _ -> (a, b, suffix)
 
+#if MIN_VERSION_vector(0,0,0)
 -- Vector instances
 
 -- | /O(prefixLength)/
@@ -498,6 +502,7 @@ instance Eq a => RightGCDMonoid (Vector.Vector a) where
                findSuffix (pred m) (pred n)
             findSuffix m n = (Vector.take (succ m) x, yp, ys)
                where (yp, ys) = Vector.splitAt (succ n) y
+#endif
 
 -- ByteString instances
 
@@ -660,7 +665,9 @@ class LeftGCDMonoid m => LeftDistributiveGCDMonoid m
 -- Instances for non-commutative monoids:
 instance Eq a => LeftDistributiveGCDMonoid [a]
 instance Eq a => LeftDistributiveGCDMonoid (Sequence.Seq a)
+#if MIN_VERSION_vector(0,0,0)
 instance Eq a => LeftDistributiveGCDMonoid (Vector.Vector a)
+#endif
 instance LeftDistributiveGCDMonoid ByteString.ByteString
 instance LeftDistributiveGCDMonoid LazyByteString.ByteString
 instance LeftDistributiveGCDMonoid Text.Text
@@ -696,7 +703,9 @@ class RightGCDMonoid m => RightDistributiveGCDMonoid m
 -- Instances for non-commutative monoids:
 instance Eq a => RightDistributiveGCDMonoid [a]
 instance Eq a => RightDistributiveGCDMonoid (Sequence.Seq a)
+#if MIN_VERSION_vector(0,0,0)
 instance Eq a => RightDistributiveGCDMonoid (Vector.Vector a)
+#endif
 instance RightDistributiveGCDMonoid ByteString.ByteString
 instance RightDistributiveGCDMonoid LazyByteString.ByteString
 instance RightDistributiveGCDMonoid Text.Text

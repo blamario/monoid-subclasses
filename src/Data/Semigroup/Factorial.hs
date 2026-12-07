@@ -7,7 +7,7 @@
 -- | This module defines the 'Semigroup' => 'Factorial' => 'StableFactorial' classes and some of their instances.
 --
 
-{-# LANGUAGE Haskell2010, FlexibleInstances, Trustworthy #-}
+{-# LANGUAGE Haskell2010, CPP, FlexibleInstances, Trustworthy #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE StandaloneDeriving #-}
 
@@ -34,12 +34,15 @@ import qualified Data.IntSet as IntSet
 import qualified Data.Map as Map
 import qualified Data.Sequence as Sequence
 import qualified Data.Set as Set
-import qualified Data.Vector as Vector
 import Data.List.NonEmpty (nonEmpty)
 import Data.Numbers.Primes (primeFactors)
 import Numeric.Natural (Natural)
 
 import Data.Monoid.Null (MonoidNull(null))
+
+#if MIN_VERSION_vector(0,0,0)
+import qualified Data.Vector as Vector
+#endif
 
 import Prelude (Int, Maybe(..), Eq, Ord, Monoid, Applicative, Monad, Integral,
                 (.), (-), (+), ($), (*>), (++), pure, return, mempty, mappend,
@@ -411,6 +414,7 @@ instance Ord a => Factorial (Set.Set a) where
    length = Set.size
    reverse = id
 
+#if MIN_VERSION_vector(0,0,0)
 instance Factorial (Vector.Vector a) where
    factors x = factorize (Vector.length x) x
       where factorize 0 _ = []
@@ -427,6 +431,9 @@ instance Factorial (Vector.Vector a) where
    length = Vector.length
    reverse = Vector.reverse
 
+instance StableFactorial (Vector.Vector a)
+#endif
+
 instance StableFactorial ()
 instance StableFactorial a => StableFactorial (Identity a)
 instance StableFactorial a => StableFactorial (Const a b)
@@ -437,7 +444,6 @@ instance StableFactorial LazyByteString.ByteString
 instance StableFactorial Text.Text
 instance StableFactorial LazyText.Text
 instance StableFactorial (Sequence.Seq a)
-instance StableFactorial (Vector.Vector a)
 instance StableFactorial (Sum Natural)
 
 -- | A 'Monad.mapM' equivalent.
