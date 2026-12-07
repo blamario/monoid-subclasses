@@ -53,11 +53,9 @@ import Data.IntSet (IntSet)
 import Data.Map (Map)
 import Data.Sequence (Seq)
 import Data.Set (Set)
-import Data.Vector (Vector, fromList)
 import Text.Show.Functions
 
 import Data.Monoid.Instances.ByteString.UTF8 (ByteStringUTF8(ByteStringUTF8))
-import Data.Monoid.Instances.CharVector ()
 import Data.Monoid.Instances.Concat (Concat)
 import qualified Data.Monoid.Instances.Concat as Concat
 import Data.Monoid.Instances.Measured (Measured)
@@ -102,6 +100,11 @@ import Data.Monoid.Monus (OverlappingGCDMonoid, Monus,
                           (<\>), overlap, stripOverlap, stripPrefixOverlap, stripSuffixOverlap)
 import Data.Monoid.Textual (TextualMonoid)
 import qualified Data.Monoid.Textual as Textual
+
+#if MIN_VERSION_vector(0,0,0)
+import Data.Vector (Vector, fromList)
+import Data.Monoid.Instances.CharVector ()
+#endif
 
 data Test = CommutativeTest (CommutativeMonoidInstance -> Property)
           | NullTest (NullMonoidInstance -> Property)
@@ -255,8 +258,10 @@ stableFactorialInstances = stable1 ++ map measure stable1 ++ map prefixed stable
                    ++ [StableFactorialMonoidInstance (mempty :: ByteString),
                        StableFactorialMonoidInstance (mempty :: Lazy.ByteString),
                        StableFactorialMonoidInstance (mempty :: Dual String),
-                       StableFactorialMonoidInstance (mempty :: Seq Int),
-                       StableFactorialMonoidInstance (mempty :: Vector Int)]
+#if MIN_VERSION_vector(0,0,0)
+                       StableFactorialMonoidInstance (mempty :: Vector Int),
+#endif
+                       StableFactorialMonoidInstance (mempty :: Seq Int)]
          upcast (StableTextualMonoidInstance i) = StableFactorialMonoidInstance i
          measure (StableFactorialMonoidInstance i) = StableFactorialMonoidInstance (Measured.measure i)
          prefixed (StableFactorialMonoidInstance i) = StableFactorialMonoidInstance (PrefixMemory.shadowed i)
@@ -269,7 +274,9 @@ textualInstances = map upcast stableTextualInstances
                        TextualMonoidInstance (mempty :: Text),
                        TextualMonoidInstance (mempty :: Lazy.Text),
                        TextualMonoidInstance (mempty :: Seq Char),
+#if MIN_VERSION_vector(0,0,0)
                        TextualMonoidInstance (mempty :: Vector Char),
+#endif
                        TextualMonoidInstance (mempty :: Stateful (IntMap Int) Text),
                        TextualMonoidInstance (mempty :: TestOffsetPositionedString),
                        TextualMonoidInstance (mempty :: TestLinePositionedString)]
@@ -281,8 +288,10 @@ stableTextualInstances = stable1 ++ map measure stable1 ++ map prefixed stable1 
                     StableTextualMonoidInstance (mempty :: String),
                     StableTextualMonoidInstance (mempty :: Text),
                     StableTextualMonoidInstance (mempty :: Lazy.Text),
-                    StableTextualMonoidInstance (mempty :: Seq Char),
-                    StableTextualMonoidInstance (mempty :: Vector Char)]
+#if MIN_VERSION_vector(0,0,0)
+                    StableTextualMonoidInstance (mempty :: Vector Char),
+#endif
+                    StableTextualMonoidInstance (mempty :: Seq Char)]
          measure (StableTextualMonoidInstance i) = StableTextualMonoidInstance (Measured.measure i)
          prefixed (StableTextualMonoidInstance i) = StableTextualMonoidInstance (PrefixMemory.shadowed i)
          position (StableTextualMonoidInstance (i :: a)) =
@@ -348,7 +357,9 @@ overlappingGCDMonoidInstances = map upcast monusInstances
                                    OverlappingGCDMonoidInstance (mempty :: Lazy.ByteString),
                                    OverlappingGCDMonoidInstance (mempty :: Text),
                                    OverlappingGCDMonoidInstance (mempty :: Lazy.Text),
+#if MIN_VERSION_vector(0,0,0)
                                    OverlappingGCDMonoidInstance (mempty :: Vector Char),
+#endif
                                    OverlappingGCDMonoidInstance (mempty :: IntMap Char),
                                    OverlappingGCDMonoidInstance (mempty :: Map Char Int)]
    where upcast (MonusInstance i) = OverlappingGCDMonoidInstance i
@@ -377,8 +388,10 @@ leftCancellativeInstances = map upcast cancellativeInstances
                                 LeftCancellativeMonoidInstance (mempty :: Lazy.Text),
                                 LeftCancellativeMonoidInstance (mempty :: Dual Text),
                                 LeftCancellativeMonoidInstance (mempty :: (Text, String)),
-                                LeftCancellativeMonoidInstance (mempty :: Seq Int),
-                                LeftCancellativeMonoidInstance (mempty :: Vector Int)]
+#if MIN_VERSION_vector(0,0,0)
+                                LeftCancellativeMonoidInstance (mempty :: Vector Int),
+#endif
+                                LeftCancellativeMonoidInstance (mempty :: Seq Int)]
    where upcast (CancellativeMonoidInstance i) = LeftCancellativeMonoidInstance i
 
 rightCancellativeInstances = map upcast cancellativeInstances
@@ -388,8 +401,10 @@ rightCancellativeInstances = map upcast cancellativeInstances
                                 RightCancellativeMonoidInstance (mempty :: Lazy.Text),
                                 RightCancellativeMonoidInstance (mempty :: Dual String),
                                 RightCancellativeMonoidInstance (mempty :: (Text, ByteString)),
-                                RightCancellativeMonoidInstance (mempty :: Seq Int),
-                                RightCancellativeMonoidInstance (mempty :: Vector Int)]
+#if MIN_VERSION_vector(0,0,0)
+                                RightCancellativeMonoidInstance (mempty :: Vector Int),
+#endif
+                                RightCancellativeMonoidInstance (mempty :: Seq Int)]
    where upcast (CancellativeMonoidInstance i) = RightCancellativeMonoidInstance i
 
 cancellativeInstances = [CancellativeMonoidInstance ()]
@@ -409,7 +424,9 @@ leftGCDInstances = map upcast gcdInstances
                        LeftGCDMonoidInstance (mempty :: IntMap Int),
                        LeftGCDMonoidInstance (mempty :: Map String Int),
                        LeftGCDMonoidInstance (mempty :: Seq Int),
+#if MIN_VERSION_vector(0,0,0)
                        LeftGCDMonoidInstance (mempty :: Vector Int),
+#endif
                        LeftGCDMonoidInstance (mempty :: Concat String),
                        LeftGCDMonoidInstance (mempty :: Concat ByteString),
                        LeftGCDMonoidInstance (mempty :: Concat Lazy.ByteString),
@@ -429,7 +446,9 @@ rightGCDInstances = map upcast gcdInstances
                        RightGCDMonoidInstance (mempty :: Dual String),
                        RightGCDMonoidInstance (mempty :: (Seq Int, ByteString)),
                        RightGCDMonoidInstance (mempty :: Seq Int),
+#if MIN_VERSION_vector(0,0,0)
                        RightGCDMonoidInstance (mempty :: Vector Int),
+#endif
                        RightGCDMonoidInstance (mempty :: Concat ByteString),
                        RightGCDMonoidInstance (mempty :: Concat Lazy.ByteString),
                        RightGCDMonoidInstance (mempty :: Concat (Dual Text))]
@@ -470,9 +489,11 @@ leftDistributiveGCDMonoidInstances =
     , LeftDistributiveGCDMonoidInstance (mempty :: Seq ())
     , LeftDistributiveGCDMonoidInstance (mempty :: Seq Bool)
     , LeftDistributiveGCDMonoidInstance (mempty :: Seq Word)
+#if MIN_VERSION_vector(0,0,0)
     , LeftDistributiveGCDMonoidInstance (mempty :: Vector ())
     , LeftDistributiveGCDMonoidInstance (mempty :: Vector Bool)
     , LeftDistributiveGCDMonoidInstance (mempty :: Vector Word)
+#endif
     , LeftDistributiveGCDMonoidInstance (mempty :: ByteString)
     , LeftDistributiveGCDMonoidInstance (mempty :: Lazy.ByteString)
     , LeftDistributiveGCDMonoidInstance (mempty :: Text)
@@ -506,9 +527,11 @@ rightDistributiveGCDMonoidInstances =
     , RightDistributiveGCDMonoidInstance (mempty :: Seq ())
     , RightDistributiveGCDMonoidInstance (mempty :: Seq Bool)
     , RightDistributiveGCDMonoidInstance (mempty :: Seq Word)
+#if MIN_VERSION_vector(0,0,0)
     , RightDistributiveGCDMonoidInstance (mempty :: Vector ())
     , RightDistributiveGCDMonoidInstance (mempty :: Vector Bool)
     , RightDistributiveGCDMonoidInstance (mempty :: Vector Word)
+#endif
     , RightDistributiveGCDMonoidInstance (mempty :: ByteString)
     , RightDistributiveGCDMonoidInstance (mempty :: Lazy.ByteString)
     , RightDistributiveGCDMonoidInstance (mempty :: Text)
